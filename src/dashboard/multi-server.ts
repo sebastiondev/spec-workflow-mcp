@@ -550,6 +550,12 @@ export class MultiProjectDashboardServer {
         return reply.code(400).send({ error: 'Invalid document type' });
       }
 
+      // Prevent path traversal via spec name (e.g. '../..'): the name must be a
+      // plain path component with no separators, no traversal, and no null bytes.
+      if (!name || name.includes('/') || name.includes('\\') || name.includes('\0') || basename(name) !== name) {
+        return reply.code(400).send({ error: 'Invalid spec name' });
+      }
+
       if (typeof content !== 'string') {
         return reply.code(400).send({ error: 'Content must be a string' });
       }
